@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EnvVault
 
-## Getting Started
+Secure, local-first environment variable manager built with Next.js 16, shadcn/ui, and Supabase.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, TypeScript)
+- React 19
+- Tailwind CSS v4 + shadcn/ui
+- Supabase Auth + Postgres + RLS
+- Client-side encryption: Argon2id (`hash-wasm`) + AES-256-GCM (Web Crypto API)
+- Zustand state management
+- Vitest for unit tests
+
+## Setup
+
+1. Copy env template and fill values:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Required variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Install dependencies:
 
-## Learn More
+```bash
+pnpm install
+```
 
-To learn more about Next.js, take a look at the following resources:
+3. Run development server:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database
 
-## Deploy on Vercel
+Supabase migration is included at:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `supabase/migrations/20260227143000_init.sql`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Apply it through Supabase CLI or SQL editor.
+
+## Commands
+
+```bash
+pnpm run lint
+pnpm run typecheck
+pnpm run test
+pnpm run security:versions
+pnpm run build
+```
+
+## Security guarantees in this implementation
+
+- Secret values are encrypted in the browser before API submission.
+- API routes reject plaintext `value` payloads.
+- Only ciphertext is stored (`value_encrypted`).
+- Vault key is in-memory only and wiped on lock/tab close.
+- Auto-lock timer defaults to 15 minutes.
+- RLS policies isolate data per `auth.uid()`.
