@@ -319,10 +319,12 @@ export function AddVariableSheet({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".env,.txt,text/plain"
               className="hidden"
               onChange={handleImportFile}
             />
+            <span className="text-xs text-muted-foreground">
+              Can&apos;t see `.env` on macOS? Press `Cmd + Shift + .` in the picker.
+            </span>
           </div>
 
           {/* Security notice + errors + save */}
