@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { ShieldCheckIcon } from "lucide-react"
 
 import {
   Dialog,
@@ -42,7 +43,11 @@ export function MasterPasswordModal({ userId }: { userId: string }) {
     <Dialog open={isLocked}>
       <DialogContent className="sm:max-w-md" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>Unlock EnvVault</DialogTitle>
+          <div className="flex items-center gap-2 mb-1">
+            <ShieldCheckIcon className="size-5 text-emerald-600" />
+            <span className="text-xs font-semibold tracking-wider text-emerald-600 uppercase">ENVCRYPT</span>
+          </div>
+          <DialogTitle>Unlock your vault</DialogTitle>
           <DialogDescription>
             Your master password is used locally to derive your encryption key.
             It is never sent to the server.

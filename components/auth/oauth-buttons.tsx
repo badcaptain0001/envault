@@ -1,48 +1,47 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo } from "react"
 import { GithubIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { createClient } from "@/lib/supabase/client"
-
 export function OAuthButtons() {
-  const [loadingProvider, setLoadingProvider] = useState<
-    "google" | "github" | null
-  >(null)
+  const nextParam = useMemo(() => {
+    if (typeof window === "undefined") {
+      return ""
+    }
 
-  const signIn = async (provider: "google" | "github") => {
-    setLoadingProvider(provider)
-    const supabase = createClient()
+    const params = new URLSearchParams(window.location.search)
+    const redirectedFrom = params.get("redirectedFrom")
+    if (redirectedFrom && redirectedFrom.startsWith("/")) {
+      return `?next=${encodeURIComponent(redirectedFrom)}`
+    }
+    return ""
+  }, [])
 
-    await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    })
-
-    setLoadingProvider(null)
-  }
+  const googleUrl = `/auth/start/google${nextParam}`
+  const githubUrl = `/auth/start/github${nextParam}`
 
   return (
-    <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-      <Button
-        className="w-full sm:w-auto"
-        disabled={loadingProvider !== null}
-        onClick={() => signIn("google")}
-      >
-        {loadingProvider === "google" ? "Redirecting..." : "Login with Google"}
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full sm:w-auto"
-        disabled={loadingProvider !== null}
-        onClick={() => signIn("github")}
-      >
-        <GithubIcon className="mr-2 size-4" />
-        {loadingProvider === "github" ? "Redirecting..." : "Login with GitHub"}
-      </Button>
+    <div className="space-y-3">
+      <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+        <a
+          href={googleUrl}
+          className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-800"
+        >
+          Continue with Google
+        </a>
+
+        <a
+          href={githubUrl}
+          className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+        >
+          <GithubIcon className="mr-2 size-4" />
+          Continue with GitHub
+        </a>
+      </div>
+
+      <p className="text-xs text-slate-500">
+        Browser-side encryption · No standalone app password
+      </p>
     </div>
   )
 }

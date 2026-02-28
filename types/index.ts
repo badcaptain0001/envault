@@ -28,3 +28,7 @@ export type VaultState = {
   autoLockMinutes: number
   lastActivityAt: number
 }
+
+export type ProjectWithCount = Project & {
+  variable_count: number
+}

@@ -2,13 +2,32 @@ import type { NextConfig } from "next"
 
 const isDev = process.env.NODE_ENV !== "production"
 
+const scriptSrc = [
+  "'self'",
+  "'unsafe-inline'",
+  isDev ? "'unsafe-eval'" : "",
+]
+  .filter(Boolean)
+  .join(" ")
+
+const connectSrc = [
+  "'self'",
+  "https://*.supabase.co",
+  isDev ? "ws://localhost:*" : "",
+  isDev ? "ws://127.0.0.1:*" : "",
+  isDev ? "wss://localhost:*" : "",
+  isDev ? "wss://127.0.0.1:*" : "",
+]
+  .filter(Boolean)
+  .join(" ")
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${isDev ? "'unsafe-eval'" : ""}`.trim(),
+  `script-src ${scriptSrc}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co",
+  `connect-src ${connectSrc}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
